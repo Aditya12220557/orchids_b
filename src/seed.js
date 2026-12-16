@@ -1,0 +1,165 @@
+import { PG } from "./models/PG.js";
+import { Room } from "./models/Room.js";
+import { connectDB, disconnectDB } from "./config/db.js";
+
+export async function seedIfEmpty() {
+  const existingCount = await PG.countDocuments();
+  if (existingCount > 0) {
+    return false;
+  }
+
+  const [koramangalaPG, indiranagarPG] = await PG.insertMany([
+    {
+      name: "Orchids Residency — Koramangala",
+      location: "Koramangala 4th Block, Bengaluru",
+      address: "42, 1st Main Road, Koramangala 4th Block, Bengaluru 560034",
+      description:
+        "A calm, sunlit boutique PG tucked into tree-lined Koramangala, designed for students and young professionals who value quiet mornings, warm meals, and thoughtful spaces.",
+      genderPreference: "Co-ed",
+      amenities: [
+        "High-speed WiFi",
+        "Home-style Meals",
+        "Daily Housekeeping",
+        "Laundry Service",
+        "Power Backup",
+        "24/7 Security",
+      ],
+      image:
+        "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85",
+      contactPhone: "+91 98450 11223",
+      contactEmail: "koramangala@orchidsresidency.in",
+      isActive: true,
+    },
+    {
+      name: "Orchids Residency — Indiranagar",
+      location: "Indiranagar 100 Feet Road, Bengaluru",
+      address: "18, 12th Main Road, HAL 2nd Stage, Indiranagar, Bengaluru 560008",
+      description:
+        "Warm neutral interiors, spacious balconies, and walkable access to metro stations and cafés. Built for effortless long-term stays with community lounges.",
+      genderPreference: "Girls",
+      amenities: [
+        "High-speed WiFi",
+        "Nutritious Breakfast & Dinner",
+        "Biometric Access",
+        "Study Lounge",
+        "Housekeeping",
+        "RO Drinking Water",
+      ],
+      image:
+        "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85",
+      contactPhone: "+91 98450 44556",
+      contactEmail: "indiranagar@orchidsresidency.in",
+      isActive: true,
+    },
+  ]);
+
+  await Room.insertMany([
+    {
+      pgId: koramangalaPG._id,
+      roomNumber: "101",
+      title: "Sunlight Single Studio",
+      roomType: "1 Seater",
+      capacity: 1,
+      monthlyRate: 16500,
+      securityDeposit: 20000,
+      description:
+        "Private 1-seater room with an orthopedic single bed, dedicated work desk, ergonomic chair, wardrobe, and attached balcony.",
+      amenities: ["Attached Washroom", "AC", "Study Desk", "Wardrobe", "Balcony"],
+      image:
+        "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=82",
+      status: "vacant",
+    },
+    {
+      pgId: koramangalaPG._id,
+      roomNumber: "102",
+      title: "Twin Sharing Deluxe",
+      roomType: "2 Seater",
+      capacity: 2,
+      monthlyRate: 10500,
+      securityDeposit: 15000,
+      description:
+        "Spacious 2-seater twin room with two separate beds, individual lockable wardrobes, reading lamps, and plenty of natural light.",
+      amenities: ["Attached Washroom", "AC", "2 Study Desks", "Individual Wardrobes"],
+      image:
+        "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=82",
+      status: "vacant",
+    },
+    {
+      pgId: koramangalaPG._id,
+      roomNumber: "201",
+      title: "Garden Triple Suite",
+      roomType: "3 Seater",
+      capacity: 3,
+      monthlyRate: 8200,
+      securityDeposit: 12000,
+      description:
+        "Bright 3-seater sharing suite overlooking the courtyard greenery, with three full beds, personal storage, and ceiling fans + AC.",
+      amenities: ["Attached Washroom", "AC", "Personal Lockers", "Courtyard View"],
+      image:
+        "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=80",
+      status: "occupied",
+    },
+    {
+      pgId: indiranagarPG._id,
+      roomNumber: "A-101",
+      title: "Orchid Private Single",
+      roomType: "1 Seater",
+      capacity: 1,
+      monthlyRate: 17500,
+      securityDeposit: 20000,
+      description:
+        "Quiet 1-seater private suite with plush bedding, warm lighting, mini-fridge, and a private sunlit sit-out.",
+      amenities: ["Attached Washroom", "AC", "Mini Fridge", "Study Desk", "Sit-out"],
+      image:
+        "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=82",
+      status: "vacant",
+    },
+    {
+      pgId: indiranagarPG._id,
+      roomNumber: "A-202",
+      title: "Terrace Twin Sharing",
+      roomType: "2 Seater",
+      capacity: 2,
+      monthlyRate: 11200,
+      securityDeposit: 15000,
+      description:
+        "Well-ventilated 2-seater room on the second floor with twin beds, dual workstations, and high-speed WiFi router.",
+      amenities: ["Attached Washroom", "AC", "Dual Workstations", "Balcony"],
+      image:
+        "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=82",
+      status: "vacant",
+    },
+    {
+      pgId: indiranagarPG._id,
+      roomNumber: "A-301",
+      title: "Signature Three Seater",
+      roomType: "3 Seater",
+      capacity: 3,
+      monthlyRate: 8800,
+      securityDeposit: 12000,
+      description:
+        "Generously proportioned 3-seater room with separate storage units, bright study corner, and attached bath.",
+      amenities: ["Attached Washroom", "AC", "3 Wardrobes", "Housekeeping"],
+      image:
+        "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=82",
+      status: "vacant",
+    },
+  ]);
+
+  console.log("[seed] Seeded 2 PGs and 6 rooms into MongoDB.");
+  return true;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  connectDB()
+    .then(async () => {
+      await seedIfEmpty();
+      await disconnectDB();
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error("[seed] Failed:", err);
+      process.exit(1);
+    });
+}
+
