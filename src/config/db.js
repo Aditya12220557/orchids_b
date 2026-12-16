@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 let memoryServer = null;
 
 export async function connectDB() {
-  const explicitUri = process.env.MONGODB_URI;
+  const explicitUri = process.env.MONGODB_URI?.trim();
 
   if (explicitUri) {
     await mongoose.connect(explicitUri);
