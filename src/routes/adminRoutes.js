@@ -68,6 +68,7 @@ router.post("/pgs", async (req, res, next) => {
       name,
       location,
       address,
+      mapUrl,
       description,
       genderPreference,
       amenities,
@@ -84,6 +85,7 @@ router.post("/pgs", async (req, res, next) => {
       name,
       location,
       address: address || "",
+      mapUrl: mapUrl || "",
       description,
       genderPreference: genderPreference || "Co-ed",
       amenities: Array.isArray(amenities)

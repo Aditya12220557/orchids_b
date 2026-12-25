@@ -151,8 +151,12 @@ export async function seedIfEmpty() {
 }
 
 export async function seedTipTopIfMissing() {
-  const exists = await PG.exists({ name: "Hotel TIP TOP" });
-  if (exists) {
+  const existing = await PG.findOne({ name: "Hotel TIP TOP" });
+  if (existing) {
+    if (!existing.mapUrl) {
+      existing.mapUrl = "https://maps.app.goo.gl/E8k6p5rzZHWC7fEV6";
+      await existing.save();
+    }
     return false;
   }
 
@@ -160,6 +164,7 @@ export async function seedTipTopIfMissing() {
     name: "Hotel TIP TOP",
     location: "Phagwara, Punjab",
     address: "Phagwara, Punjab",
+    mapUrl: "https://maps.app.goo.gl/E8k6p5rzZHWC7fEV6",
     description:
       "A popular, welcoming stay in Phagwara known for its smooth check-in/check-out process, flexible policies, and friendly management. Standard Check-In: 02:00 PM · Check-Out: 12:00 PM.",
     genderPreference: "Co-ed",
