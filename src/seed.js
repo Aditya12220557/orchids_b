@@ -151,19 +151,13 @@ export async function seedIfEmpty() {
 }
 
 export async function seedTipTopIfMissing() {
-  let orchidsPg = await PG.findOne({ name: { $in: ["Orchids Residency", "Hotel TIP TOP"] } });
+  let orchidsPg = await PG.findOne({
+    $or: [{ name: /^orchids?\s*residency$/i }, { name: "Hotel TIP TOP" }],
+  });
 
   if (orchidsPg) {
-    let changed = false;
-    if (orchidsPg.name !== "Orchids Residency") {
-      orchidsPg.name = "Orchids Residency";
-      changed = true;
-    }
     if (!orchidsPg.mapUrl) {
       orchidsPg.mapUrl = "https://maps.app.goo.gl/E8k6p5rzZHWC7fEV6";
-      changed = true;
-    }
-    if (changed) {
       await orchidsPg.save();
     }
   } else {
@@ -192,11 +186,14 @@ export async function seedTipTopIfMissing() {
 
   const existingRooms = await Room.find({ pgId: orchidsPg._id }).select("roomNumber").lean();
   const existingNumbers = new Set(existingRooms.map((r) => r.roomNumber));
+  let remaining = Math.max(0, 10 - existingRooms.length);
 
   const roomsToInsert = [];
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= 20 && remaining > 0; i++) {
     const roomNumber = String(100 + i);
     if (existingNumbers.has(roomNumber)) continue;
+    existingNumbers.add(roomNumber);
+    remaining--;
     roomsToInsert.push({
       pgId: orchidsPg._id,
       roomNumber,
