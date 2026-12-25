@@ -121,6 +121,9 @@ router.patch("/pgs/:id", async (req, res, next) => {
         .map((s) => s.trim())
         .filter(Boolean);
     }
+    if (updates.roomType && updates.capacity === undefined) {
+      updates.capacity = Number(String(updates.roomType).match(/\d+/)?.[0] || 1);
+    }
 
     const pg = await PG.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
     if (!pg) {
@@ -258,6 +261,9 @@ router.patch("/rooms/:id", async (req, res, next) => {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
+    }
+    if (updates.roomType && updates.capacity === undefined) {
+      updates.capacity = Number(String(updates.roomType).match(/\d+/)?.[0] || 1);
     }
 
     const room = await Room.findByIdAndUpdate(id, updates, {
