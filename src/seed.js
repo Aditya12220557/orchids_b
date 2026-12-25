@@ -151,67 +151,87 @@ export async function seedIfEmpty() {
 }
 
 export async function seedTipTopIfMissing() {
-  const existing = await PG.findOne({ name: "Hotel TIP TOP" });
-  if (existing) {
-    if (!existing.mapUrl) {
-      existing.mapUrl = "https://maps.app.goo.gl/E8k6p5rzZHWC7fEV6";
-      await existing.save();
+  let orchidsPg = await PG.findOne({ name: { $in: ["Orchids Residency", "Hotel TIP TOP"] } });
+
+  if (orchidsPg) {
+    let changed = false;
+    if (orchidsPg.name !== "Orchids Residency") {
+      orchidsPg.name = "Orchids Residency";
+      changed = true;
     }
-    return false;
+    if (!orchidsPg.mapUrl) {
+      orchidsPg.mapUrl = "https://maps.app.goo.gl/E8k6p5rzZHWC7fEV6";
+      changed = true;
+    }
+    if (changed) {
+      await orchidsPg.save();
+    }
+  } else {
+    orchidsPg = await PG.create({
+      name: "Orchids Residency",
+      location: "Phagwara, Punjab",
+      address: "Phagwara, Punjab",
+      mapUrl: "https://maps.app.goo.gl/E8k6p5rzZHWC7fEV6",
+      description:
+        "Orchids Residency by The Tip Top Homes is a popular, welcoming stay in Phagwara known for its smooth check-in/check-out process, flexible policies, and friendly management. Standard Check-In: 02:00 PM · Check-Out: 12:00 PM.",
+      genderPreference: "Co-ed",
+      amenities: [
+        "Flat-Screen TV",
+        "Mini Fridge",
+        "RO Drinking Water",
+        "Attached Washroom",
+        "Wardrobe",
+        "Flexible Check-In (2:00 PM)",
+      ],
+      image: "/rooms/tip-top-bedroom.jpg",
+      contactPhone: "",
+      contactEmail: "",
+      isActive: true,
+    });
   }
 
-  const tipTopPg = await PG.create({
-    name: "Hotel TIP TOP",
-    location: "Phagwara, Punjab",
-    address: "Phagwara, Punjab",
-    mapUrl: "https://maps.app.goo.gl/E8k6p5rzZHWC7fEV6",
-    description:
-      "A popular, welcoming stay in Phagwara known for its smooth check-in/check-out process, flexible policies, and friendly management. Standard Check-In: 02:00 PM · Check-Out: 12:00 PM.",
-    genderPreference: "Co-ed",
-    amenities: [
-      "Flat-Screen TV",
-      "Mini Fridge",
-      "RO Drinking Water",
-      "Attached Washroom",
-      "Wardrobe",
-      "Flexible Check-In (2:00 PM)",
-    ],
-    image: "/rooms/tip-top-bedroom.jpg",
-    contactPhone: "",
-    contactEmail: "",
-    isActive: true,
-  });
+  const existingRooms = await Room.find({ pgId: orchidsPg._id }).select("roomNumber").lean();
+  const existingNumbers = new Set(existingRooms.map((r) => r.roomNumber));
 
-  await Room.create({
-    pgId: tipTopPg._id,
-    roomNumber: "101",
-    title: "Deluxe Double Bed Room",
-    roomType: "2 Seater",
-    capacity: 2,
-    monthlyRate: 8500,
-    securityDeposit: 5000,
-    description:
-      "Bright, comfortable 2-seater room featuring a spacious double bed, large wardrobe, flat-screen TV, mini-fridge, RO water purifier, sink counter, study table, and clean attached washroom.",
-    amenities: [
-      "Double Bed",
-      "Attached Washroom",
-      "TV",
-      "Mini Fridge",
-      "RO Water Purifier",
-      "Wardrobe",
-      "Study Table",
-    ],
-    image: "/rooms/tip-top-bedroom.jpg",
-    images: [
-      "/rooms/tip-top-bedroom.jpg",
-      "/rooms/tip-top-lounge.jpg",
-      "/rooms/tip-top-washroom.jpg",
-    ],
-    status: "vacant",
-  });
+  const roomsToInsert = [];
+  for (let i = 1; i <= 10; i++) {
+    const roomNumber = String(100 + i);
+    if (existingNumbers.has(roomNumber)) continue;
+    roomsToInsert.push({
+      pgId: orchidsPg._id,
+      roomNumber,
+      title: "Deluxe Double Bed Room",
+      roomType: "2 Seater",
+      capacity: 2,
+      monthlyRate: 8500,
+      securityDeposit: 5000,
+      description:
+        "Bright, comfortable 2-seater room featuring a spacious double bed, large wardrobe, flat-screen TV, mini-fridge, RO water purifier, sink counter, study table, and clean attached washroom.",
+      amenities: [
+        "Double Bed",
+        "Attached Washroom",
+        "TV",
+        "Mini Fridge",
+        "RO Water Purifier",
+        "Wardrobe",
+        "Study Table",
+      ],
+      image: "/rooms/tip-top-bedroom.jpg",
+      images: [
+        "/rooms/tip-top-bedroom.jpg",
+        "/rooms/tip-top-lounge.jpg",
+        "/rooms/tip-top-washroom.jpg",
+      ],
+      status: "vacant",
+    });
+  }
 
-  console.log("[seed] Added Hotel TIP TOP (Phagwara) and Room 101 with 3 photos.");
-  return true;
+  if (roomsToInsert.length > 0) {
+    await Room.insertMany(roomsToInsert);
+    console.log(`[seed] Added ${roomsToInsert.length} room(s) to Orchids Residency (Phagwara).`);
+  }
+
+  return roomsToInsert.length > 0;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
