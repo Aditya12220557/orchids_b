@@ -196,6 +196,7 @@ router.post("/rooms", async (req, res, next) => {
       roomType,
       capacity,
       monthlyRate,
+      originalRate,
       securityDeposit,
       description,
       amenities,
@@ -241,6 +242,7 @@ router.post("/rooms", async (req, res, next) => {
       roomType,
       capacity: parsedCapacity,
       monthlyRate: Number(monthlyRate),
+      originalRate: originalRate ? Number(originalRate) : 0,
       securityDeposit: securityDeposit ? Number(securityDeposit) : 0,
       description: String(description).trim(),
       amenities: Array.isArray(amenities)

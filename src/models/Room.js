@@ -34,6 +34,11 @@ const roomSchema = new mongoose.Schema(
       required: [true, "Monthly rate is required"],
       min: 0,
     },
+    originalRate: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     securityDeposit: {
       type: Number,
       default: 0,

@@ -201,6 +201,7 @@ export async function seedTipTopIfMissing() {
       roomType: "2 Seater",
       capacity: 2,
       monthlyRate: 6000,
+      originalRate: 7000,
       securityDeposit: 5000,
       description:
         "Bright, comfortable 2-seater room featuring a spacious double bed, large wardrobe, flat-screen TV, mini-fridge, RO water purifier, sink counter, study table, and clean attached washroom.",
@@ -230,7 +231,16 @@ export async function seedTipTopIfMissing() {
 
   await Room.updateMany(
     { pgId: orchidsPg._id, monthlyRate: 8500 },
-    { $set: { monthlyRate: 6000 } }
+    { $set: { monthlyRate: 6000, originalRate: 7000 } }
+  );
+
+  await Room.updateMany(
+    {
+      pgId: orchidsPg._id,
+      monthlyRate: 6000,
+      $or: [{ originalRate: { $exists: false } }, { originalRate: 0 }],
+    },
+    { $set: { originalRate: 7000 } }
   );
 
   return roomsToInsert.length > 0;
