@@ -150,10 +150,70 @@ export async function seedIfEmpty() {
   return true;
 }
 
+export async function seedTipTopIfMissing() {
+  const exists = await PG.exists({ name: "Hotel TIP TOP" });
+  if (exists) {
+    return false;
+  }
+
+  const tipTopPg = await PG.create({
+    name: "Hotel TIP TOP",
+    location: "Phagwara, Punjab",
+    address: "Phagwara, Punjab",
+    description:
+      "A popular, welcoming stay in Phagwara known for its smooth check-in/check-out process, flexible policies, and friendly management. Standard Check-In: 02:00 PM · Check-Out: 12:00 PM.",
+    genderPreference: "Co-ed",
+    amenities: [
+      "Flat-Screen TV",
+      "Mini Fridge",
+      "RO Drinking Water",
+      "Attached Washroom",
+      "Wardrobe",
+      "Flexible Check-In (2:00 PM)",
+    ],
+    image: "/rooms/tip-top-bedroom.jpg",
+    contactPhone: "",
+    contactEmail: "",
+    isActive: true,
+  });
+
+  await Room.create({
+    pgId: tipTopPg._id,
+    roomNumber: "101",
+    title: "Deluxe Double Bed Room",
+    roomType: "2 Seater",
+    capacity: 2,
+    monthlyRate: 8500,
+    securityDeposit: 5000,
+    description:
+      "Bright, comfortable 2-seater room featuring a spacious double bed, large wardrobe, flat-screen TV, mini-fridge, RO water purifier, sink counter, study table, and clean attached washroom.",
+    amenities: [
+      "Double Bed",
+      "Attached Washroom",
+      "TV",
+      "Mini Fridge",
+      "RO Water Purifier",
+      "Wardrobe",
+      "Study Table",
+    ],
+    image: "/rooms/tip-top-bedroom.jpg",
+    images: [
+      "/rooms/tip-top-bedroom.jpg",
+      "/rooms/tip-top-lounge.jpg",
+      "/rooms/tip-top-washroom.jpg",
+    ],
+    status: "vacant",
+  });
+
+  console.log("[seed] Added Hotel TIP TOP (Phagwara) and Room 101 with 3 photos.");
+  return true;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   connectDB()
     .then(async () => {
       await seedIfEmpty();
+      await seedTipTopIfMissing();
       await disconnectDB();
       process.exit(0);
     })

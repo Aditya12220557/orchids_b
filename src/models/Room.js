@@ -54,6 +54,10 @@ const roomSchema = new mongoose.Schema(
       default:
         "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=82",
     },
+    images: {
+      type: [String],
+      default: [],
+    },
     status: {
       type: String,
       enum: ["vacant", "occupied"],

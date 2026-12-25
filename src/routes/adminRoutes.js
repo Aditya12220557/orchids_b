@@ -124,6 +124,12 @@ router.patch("/pgs/:id", async (req, res, next) => {
     if (updates.roomType && updates.capacity === undefined) {
       updates.capacity = Number(String(updates.roomType).match(/\d+/)?.[0] || 1);
     }
+    if (Array.isArray(updates.images)) {
+      updates.images = updates.images.map((s) => String(s).trim()).filter(Boolean);
+      if (updates.images.length > 0 && !updates.image) {
+        updates.image = updates.images[0];
+      }
+    }
 
     const pg = await PG.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
     if (!pg) {
@@ -192,6 +198,7 @@ router.post("/rooms", async (req, res, next) => {
       description,
       amenities,
       image,
+      images,
       status,
     } = req.body;
 
@@ -215,6 +222,16 @@ router.post("/rooms", async (req, res, next) => {
         ? Number(capacity)
         : Number(String(roomType).match(/\d+/)?.[0] || 1);
 
+    const normalizedImages = Array.isArray(images)
+      ? images.map((s) => String(s).trim()).filter(Boolean)
+      : image
+        ? [String(image).trim()]
+        : [];
+    const primaryImage =
+      image ||
+      normalizedImages[0] ||
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=82";
+
     const room = await Room.create({
       pgId,
       roomNumber: String(roomNumber).trim(),
@@ -232,9 +249,8 @@ router.post("/rooms", async (req, res, next) => {
               .map((s) => s.trim())
               .filter(Boolean)
           : [],
-      image:
-        image ||
-        "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=82",
+      image: primaryImage,
+      images: normalizedImages.length > 0 ? normalizedImages : [primaryImage],
       status: status === "occupied" ? "occupied" : "vacant",
     });
 
@@ -264,6 +280,12 @@ router.patch("/rooms/:id", async (req, res, next) => {
     }
     if (updates.roomType && updates.capacity === undefined) {
       updates.capacity = Number(String(updates.roomType).match(/\d+/)?.[0] || 1);
+    }
+    if (Array.isArray(updates.images)) {
+      updates.images = updates.images.map((s) => String(s).trim()).filter(Boolean);
+      if (updates.images.length > 0 && !updates.image) {
+        updates.image = updates.images[0];
+      }
     }
 
     const room = await Room.findByIdAndUpdate(id, updates, {

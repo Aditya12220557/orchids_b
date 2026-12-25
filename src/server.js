@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
-import { seedIfEmpty } from "./seed.js";
+import { seedIfEmpty, seedTipTopIfMissing } from "./seed.js";
 import publicRoutes from "./routes/publicRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 
@@ -48,6 +48,7 @@ app.use((err, _req, res, _next) => {
 async function start() {
   await connectDB();
   await seedIfEmpty();
+  await seedTipTopIfMissing();
   app.listen(PORT, () => {
     console.log(`[server] Orchids Residency backend listening on http://localhost:${PORT}`);
   });
