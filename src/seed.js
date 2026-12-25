@@ -200,7 +200,7 @@ export async function seedTipTopIfMissing() {
       title: "Deluxe Double Bed Room",
       roomType: "2 Seater",
       capacity: 2,
-      monthlyRate: 8500,
+      monthlyRate: 6000,
       securityDeposit: 5000,
       description:
         "Bright, comfortable 2-seater room featuring a spacious double bed, large wardrobe, flat-screen TV, mini-fridge, RO water purifier, sink counter, study table, and clean attached washroom.",
@@ -227,6 +227,11 @@ export async function seedTipTopIfMissing() {
     await Room.insertMany(roomsToInsert);
     console.log(`[seed] Added ${roomsToInsert.length} room(s) to Orchids Residency (Phagwara).`);
   }
+
+  await Room.updateMany(
+    { pgId: orchidsPg._id, monthlyRate: 8500 },
+    { $set: { monthlyRate: 6000 } }
+  );
 
   return roomsToInsert.length > 0;
 }
